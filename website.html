@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOBI – Game Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0f;
+    --bg2: #141418;
+    --bg3: #1c1c22;
+    --border: #2a2a35;
+    --accent: #e8ff00;
+    --accent2: #ff3a3a;
+    --text: #f0f0f0;
+    --muted: #888;
+    --card: #18181e;
+    --ps5: #003088;
+    --switch: #e4000f;
+    --xbox: #107c10;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Barlow', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVIGATION ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: rgba(13,13,15,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 24px; height: 60px;
+  }
+  .hamburger {
+    display: flex; flex-direction: column; gap: 5px; cursor: pointer;
+    padding: 8px; border: none; background: none;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: var(--text); transition: all 0.3s;
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 3px;
+    color: var(--accent); cursor: pointer;
+    text-decoration: none;
+  }
+  .nav-actions { display: flex; align-items: center; gap: 16px; }
+  .cart-btn {
+    background: var(--accent); color: #000;
+    border: none; padding: 8px 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 14px; letter-spacing: 1px;
+    cursor: pointer; position: relative;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.2s;
+  }
+  .cart-btn:hover { background: #fff; }
+  .cart-count {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--accent2); color: #fff;
+    width: 18px; height: 18px; border-radius: 50%;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .account-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--text); padding: 8px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; letter-spacing: 1px; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .account-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── SIDE MENU ── */
+  .side-menu {
+    position: fixed; top: 60px; left: 0; bottom: 0; width: 280px;
+    background: var(--bg2); border-right: 1px solid var(--border);
+    z-index: 900; transform: translateX(-100%);
+    transition: transform 0.35s cubic-bezier(0.25,0.46,0.45,0.94);
+    padding: 32px 24px; overflow-y: auto;
+  }
+  .side-menu.open { transform: translateX(0); }
+  .menu-overlay {
+    position: fixed; inset: 60px 0 0; background: rgba(0,0,0,0.5);
+    z-index: 850; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .menu-overlay.open { opacity: 1; pointer-events: auto; }
+  .menu-section { margin-bottom: 32px; }
+  .menu-section h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 13px; letter-spacing: 3px;
+    color: var(--accent); margin-bottom: 16px;
+    border-bottom: 1px solid var(--border); padding-bottom: 8px;
+  }
+  .menu-link {
+    display: block; padding: 10px 0;
+    color: var(--text); text-decoration: none;
+    font-size: 15px; font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: color 0.2s, padding-left 0.2s; cursor: pointer;
+  }
+  .menu-link:hover { color: var(--accent); padding-left: 8px; }
+
+  /* ── PAGES ── */
+  .page { display: none; padding-top: 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── HOME PAGE ── */
+  .hero-banner {
+    position: relative; overflow: hidden;
+    height: 320px; background: var(--bg3);
+    margin-bottom: 48px;
+  }
+  .hero-banner img {
+    width: 100%; height: 100%; object-fit: cover; opacity: 0.5;
+  }
+  .hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(232,255,0,0.15) 0%, transparent 60%);
+    display: flex; align-items: center; padding: 0 48px;
+  }
+  .hero-text h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 72px; line-height: 1;
+    color: var(--accent); letter-spacing: 4px;
+    text-shadow: 0 0 40px rgba(232,255,0,0.4);
+    animation: fadeUp 0.8s ease both;
+  }
+  .hero-text p {
+    font-size: 16px; color: rgba(255,255,255,0.7);
+    margin-top: 8px; letter-spacing: 2px;
+    font-family: 'Barlow Condensed', sans-serif;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .hero-cta {
+    margin-top: 20px;
+    background: var(--accent); color: #000;
+    border: none; padding: 12px 32px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700; font-size: 16px; letter-spacing: 2px;
+    cursor: pointer; transition: background 0.2s, transform 0.2s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+  .hero-cta:hover { background: #fff; transform: scale(1.03); }
+
+  .doorbuster-banner {
+    margin: 0 24px 48px;
+    background: linear-gradient(90deg, #1a1a00 0%, #2a2a00 50%, #1a1a00 100%);
+    border: 1px solid var(--accent);
+    padding: 20px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 24px; overflow: hidden; position: relative;
+  }
+  .doorbuster-banner::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -45deg, transparent, transparent 10px,
+      rgba(232,255,0,0.03) 10px, rgba(232,255,0,0.03) 20px
+    );
+  }
+  .doorbuster-item {
+    text-align: center; z-index: 1;
+    font-family: 'Bebas Neue', sans-serif;
+  }
+  .doorbuster-label {
+    font-size: 11px; letter-spacing: 3px;
+    color: var(--accent); display: block; margin-bottom: 4px;
+  }
+  .doorbuster-price {
+    font-size: 48px; color: #fff; line-height: 1;
+  }
+  .doorbuster-sub { font-size: 13px; color: var(--muted); letter-spacing: 1px; }
+
+  .section-header {
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding: 0 24px 20px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px; letter-spacing: 3px; color: var(--text);
+    position: relative;
+  }
+  .section-title::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 40px; height: 3px; background: var(--accent);
+  }
+  .see-all {
+    font-size: 13px; color: var(--accent); cursor: pointer;
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px; text-transform: uppercase;
+  }
+  .see-all:hover { text-decoration: underline; }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 2px; padding: 0 24px 48px;
+  }
+  .product-card {
+    background: var(--card);
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    border: 1px solid transparent;
+  }
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 32px rgba(232,255,0,0.1);
+    z-index: 2;
+  }
+  .product-img {
+    width: 100%; aspect-ratio: 3/4; object-fit: cover;
+    display: block;
+  }
+  .product-info { padding: 12px; }
+  .product-title {
+    font-weight: 600; font-size: 14px; margin-bottom: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .product-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .platform-badge {
+    display: inline-block; padding: 2px 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    margin-top: 6px; margin-right: 4px;
+    clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+  }
+  .badge-ps5 { background: var(--ps5); color: #fff; }
+  .badge-switch { background: var(--switch); color: #fff; }
+  .badge-xbox { background: var(--xbox); color: #fff; }
+  .badge-multi { background: #444; color: #fff; }
+  .product-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; color: var(--accent); margin-top: 8px;
+  }
+  .sale-badge {
+    position: absolute; top: 8px; right: 8px;
+    background: var(--accent2); color: #fff;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px; padding: 2px 8px;
+    letter-spacing: 1px;
+  }
+
+  /* ── BROWSE / CATEGORIES PAGE ── */
+  .browse-layout {
+    display: grid; grid-template-columns: 260px 1fr;
+    gap: 0; min-height: calc(100vh - 60px);
+  }
+  .filters-sidebar {
+    background: var(--bg2); border-right: 1px solid var(--border);
+    padding: 32px 24px; position: sticky; top: 60px;
+    height: calc(100vh - 60px); overflow-y: auto;
+  }
+  .filters-sidebar h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    margin-bottom: 28px; color: var(--accent);
+  }
+  .filter-group { margin-bottom: 28px; }
+  .filter-group h4 {
+    font-size: 11px; letter-spacing: 3px; color: var(--muted);
+    text-transform: uppercase; margin-bottom: 14px;
+    font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
+  }
+  .filter-checkbox {
+    display: flex; align-items: center; gap: 10px;
+    padding: 7px 0; cursor: pointer; font-size: 14px;
+    color: rgba(255,255,255,0.8); transition: color 0.2s;
+  }
+  .filter-checkbox:hover { color: var(--accent); }
+  .filter-checkbox input[type="checkbox"] { accent-color: var(--accent); }
+  .browse-products { padding: 32px 24px; }
+  .browse-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .browse-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 3px;
+  }
+  .result-count { font-size: 13px; color: var(--muted); }
+  .sort-select {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: 8px 14px;
+    font-family: 'Barlow', sans-serif; font-size: 14px;
+    cursor: pointer;
+  }
+
+  /* ── PRODUCT DETAIL PAGE ── */
+  .detail-layout {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 0; max-width: 1100px; margin: 0 auto;
+    padding: 48px 24px;
+  }
+  .detail-img-wrap {
+    position: relative;
+  }
+  .detail-img {
+    width: 100%; max-width: 420px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+  .detail-info { padding: 0 0 0 48px; }
+  .detail-platform { margin-bottom: 12px; }
+  .detail-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 52px; line-height: 1; letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+  .detail-genre {
+    font-size: 13px; color: var(--muted); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 24px;
+    font-family: 'Barlow Condensed', sans-serif;
+  }
+  .detail-description {
+    font-size: 15px; line-height: 1.75; color: rgba(255,255,255,0.75);
+    margin-bottom: 32px; border-left: 3px solid var(--accent);
+    padding-left: 20px;
+  }
+  .detail-specs {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; margin-bottom: 32px;
+  }
+  .spec-item { }
+  .spec-label {
+    font-size: 11px; letter-spacing: 2px; color: var(--muted);
+    text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif;
+    margin-bottom: 4px;
+  }
+  .spec-value { font-size: 14px; font-weight: 600; }
+  .detail-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px; color: var(--accent); margin-bottom: 24px;
+  }
+  .add-to-cart-btn {
+    background: var(--accent); color: #000;
+    border: none; padding: 16px 48px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 3px;
+    cursor: pointer; transition: all 0.2s;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    width: 100%;
+  }
+  .add-to-cart-btn:hover { background: #fff; transform: scale(1.02); }
+  .back-btn {
+    background: none; border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 16px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 1px; cursor: pointer;
+    margin-bottom: 32px; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .back-btn:hover { border-color: var(--text); color: var(--text); }
+
+  /* ── CART PAGE ── */
+  .cart-layout {
+    display: grid; grid-template-columns: 1fr 380px;
+    gap: 32px; padding: 48px 24px; max-width: 1100px; margin: 0 auto;
+  }
+  .cart-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 3px; margin-bottom: 28px;
+  }
+  .cart-item {
+    display: flex; gap: 20px; align-items: flex-start;
+    padding: 20px; background: var(--card);
+    border: 1px solid var(--border); margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+  .cart-item:hover { border-color: var(--accent); }
+  .cart-item-img {
+    width: 90px; height: 120px; object-fit: cover;
+    border: 1px solid var(--border);
+  }
+  .cart-item-details { flex: 1; }
+  .cart-item-name {
+    font-weight: 600; font-size: 16px; margin-bottom: 6px;
+  }
+  .cart-item-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .qty-control {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .qty-btn {
+    width: 28px; height: 28px; background: var(--bg3);
+    border: 1px solid var(--border); color: var(--text);
+    font-size: 16px; cursor: pointer; transition: border-color 0.2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .qty-num { font-weight: 600; min-width: 24px; text-align: center; }
+  .remove-btn {
+    margin-left: auto; background: none; border: none;
+    color: var(--muted); cursor: pointer; font-size: 13px;
+    transition: color 0.2s;
+  }
+  .remove-btn:hover { color: var(--accent2); }
+  .order-summary {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 28px; position: sticky; top: 80px; height: fit-content;
+  }
+  .summary-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px; letter-spacing: 2px; margin-bottom: 20px;
+  }
+  .summary-row {
+    display: flex; justify-content: space-between;
+    font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--border);
+  }
+  .summary-row.total {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; color: var(--accent);
+    border-bottom: none; margin-top: 12px;
+  }
+  .info-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 16px; margin-top: 20px; font-size: 13px; line-height: 1.6;
+  }
+  .info-box h5 {
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px; font-size: 11px;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 8px;
+  }
+  .info-val { color: var(--text); }
+  .checkout-btn {
+    width: 100%; background: #22c55e; color: #000;
+    border: none; padding: 16px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px; letter-spacing: 3px;
+    cursor: pointer; margin-top: 20px;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .checkout-btn:hover { background: #4ade80; transform: scale(1.02); }
+
+  /* ── SEARCH PAGE ── */
+  .search-page { padding: 80px 24px 48px; max-width: 700px; margin: 0 auto; }
+  .search-bar-wrap { position: relative; margin-bottom: 32px; }
+  .search-input {
+    width: 100%; padding: 16px 52px 16px 20px;
+    background: var(--bg3); border: 2px solid var(--border);
+    color: var(--text); font-size: 18px;
+    font-family: 'Barlow', sans-serif;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-icon {
+    position: absolute; right: 16px; top: 50%;
+    transform: translateY(-50%); color: var(--muted); font-size: 20px;
+    cursor: pointer; background: none; border: none;
+  }
+  .search-suggestions {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 24px; display: none;
+  }
+  .search-suggestions.show { display: block; }
+  .suggestions-title {
+    font-size: 11px; letter-spacing: 3px; color: var(--muted);
+    text-transform: uppercase; font-family: 'Barlow Condensed', sans-serif;
+    margin-bottom: 16px;
+  }
+  .suggestion-item {
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+    cursor: pointer; font-size: 15px; transition: color 0.2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .suggestion-item:last-child { border-bottom: none; }
+  .suggestion-item:hover { color: var(--accent); }
+  .suggestion-item::before { content: '→'; color: var(--accent); font-size: 12px; }
+
+  /* ── FAQ PAGE ── */
+  .faq-page { padding: 80px 24px 48px; max-width: 800px; margin: 0 auto; }
+  .faq-page h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px; letter-spacing: 4px; margin-bottom: 12px;
+  }
+  .faq-page > p { color: var(--muted); margin-bottom: 40px; }
+  .faq-search-wrap { position: relative; margin-bottom: 40px; }
+  .faq-search {
+    width: 100%; padding: 14px 20px;
+    background: var(--bg3); border: 2px solid var(--border);
+    color: var(--text); font-size: 16px;
+    font-family: 'Barlow', sans-serif; outline: none;
+    transition: border-color 0.2s;
+  }
+  .faq-search:focus { border-color: var(--accent); }
+  .faq-categories {
+    display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 12px; margin-bottom: 40px;
+  }
+  .faq-cat-btn {
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text); padding: 18px 24px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px; font-weight: 600; letter-spacing: 1px;
+    cursor: pointer; transition: all 0.2s;
+    text-align: left; display: flex; align-items: center; gap: 10px;
+  }
+  .faq-cat-btn:hover, .faq-cat-btn.active {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(232,255,0,0.05);
+  }
+  .faq-cat-btn.my-account { grid-column: 1 / -1; }
+  .faq-icon { font-size: 20px; }
+  .faq-list { }
+  .faq-item {
+    border-bottom: 1px solid var(--border); overflow: hidden;
+  }
+  .faq-question {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 0; cursor: pointer;
+    font-size: 16px; font-weight: 500;
+    transition: color 0.2s;
+  }
+  .faq-question:hover { color: var(--accent); }
+  .faq-arrow { font-size: 18px; transition: transform 0.3s; color: var(--accent); }
+  .faq-item.open .faq-arrow { transform: rotate(180deg); }
+  .faq-answer {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.4s ease;
+    font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.8;
+    padding-bottom: 0;
+  }
+  .faq-item.open .faq-answer { max-height: 300px; padding-bottom: 20px; }
+
+  /* ── ACCOUNT PAGE ── */
+  .account-page { padding: 48px 24px; max-width: 900px; margin: 0 auto; }
+  .account-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .account-left { }
+  .account-profile {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 40px; background: var(--card); border: 1px solid var(--border);
+    margin-bottom: 24px; text-align: center;
+  }
+  .avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--bg3); border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin-bottom: 16px; color: var(--muted);
+  }
+  .account-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px; letter-spacing: 2px;
+  }
+  .account-email { font-size: 13px; color: var(--muted); }
+  .contact-box {
+    background: var(--bg3); border: 1px solid var(--border);
+    padding: 24px;
+  }
+  .contact-box h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; letter-spacing: 3px; color: var(--accent);
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .contact-detail { font-size: 13px; line-height: 1.8; color: rgba(255,255,255,0.7); }
+  .account-right { }
+  .account-menu-item {
+    background: var(--card); border: 1px solid var(--border);
+    padding: 20px 24px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; transition: all 0.2s;
+    font-weight: 500; font-size: 16px;
+  }
+  .account-menu-item:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(232,255,0,0.04);
+  }
+  .account-arrow { color: var(--muted); font-size: 20px; }
+  .account-page-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px; letter-spacing: 3px; margin-bottom: 40px;
+  }
+
+  /* ── CHECKOUT SUCCESS ── */
+  .success-page {
+    padding: 100px 24px; text-align: center;
+    max-width: 600px; margin: 0 auto;
+  }
+  .success-icon { font-size: 72px; color: #22c55e; margin-bottom: 24px; }
+  .success-page h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 56px; letter-spacing: 4px; margin-bottom: 16px;
+  }
+  .success-page p { color: var(--muted); font-size: 16px; line-height: 1.7; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeUp 0.5s ease both; }
+
+  /* ── EMPTY CART ── */
+  .empty-cart {
+    text-align: center; padding: 80px 24px;
+    grid-column: 1 / -1;
+  }
+  .empty-cart-icon { font-size: 64px; margin-bottom: 24px; }
+  .empty-cart h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px; letter-spacing: 3px; margin-bottom: 12px; color: var(--muted);
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .browse-layout { grid-template-columns: 1fr; }
+    .filters-sidebar { position: static; height: auto; }
+    .detail-layout { grid-template-columns: 1fr; }
+    .detail-info { padding: 24px 0 0; }
+    .cart-layout { grid-template-columns: 1fr; }
+    .account-layout { grid-template-columns: 1fr; }
+    .hero-text h1 { font-size: 48px; }
+    .faq-categories { grid-template-columns: 1fr; }
+    .faq-cat-btn.my-account { grid-column: 1; }
+    .doorbuster-banner { flex-direction: column; text-align: center; }
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 40px 24px; margin-top: 40px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+  }
+  .footer-col h4 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 16px; letter-spacing: 2px; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .footer-col a, .footer-col p {
+    display: block; font-size: 13px; color: var(--muted);
+    text-decoration: none; margin-bottom: 8px; cursor: pointer;
+    transition: color 0.2s;
+  }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom {
+    background: var(--bg2); border-top: 1px solid var(--border);
+    padding: 16px 24px; text-align: center;
+    font-size: 12px; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+  <a class="nav-logo" onclick="showPage('home')">GOBI</a>
+  <div class="nav-actions">
+    <button class="account-btn" onclick="showPage('account')">Account</button>
+    <button class="cart-btn" onclick="showPage('cart')">
+      🛒 Cart
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- SIDE MENU -->
+<div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+<aside class="side-menu" id="sideMenu">
+  <div class="menu-section">
+    <h4>Navigate</h4>
+    <a class="menu-link" onclick="showPage('home');closeMenu()">🏠 Home</a>
+    <a class="menu-link" onclick="showPage('browse');closeMenu()">🎮 Browse Games</a>
+    <a class="menu-link" onclick="showPage('search');closeMenu()">🔍 Search</a>
+    <a class="menu-link" onclick="showPage('cart');closeMenu()">🛒 Cart</a>
+    <a class="menu-link" onclick="showPage('account');closeMenu()">👤 Account</a>
+    <a class="menu-link" onclick="showPage('faq');closeMenu()">❓ FAQs</a>
+  </div>
+  <div class="menu-section">
+    <h4>Categories</h4>
+    <a class="menu-link" onclick="filterCategory('Action');closeMenu()">Action</a>
+    <a class="menu-link" onclick="filterCategory('Role-Playing');closeMenu()">Role-Playing Games</a>
+    <a class="menu-link" onclick="filterCategory('Simulator');closeMenu()">Simulator</a>
+    <a class="menu-link" onclick="filterCategory('Puzzle');closeMenu()">Puzzle / Casual</a>
+    <a class="menu-link" onclick="filterCategory('Sports');closeMenu()">Sports</a>
+    <a class="menu-link" onclick="filterCategory('Party');closeMenu()">Party</a>
+  </div>
+  <div class="menu-section">
+    <h4>Deals</h4>
+    <a class="menu-link" onclick="filterDeal('seasonal');closeMenu()">Seasonal</a>
+    <a class="menu-link" onclick="filterDeal('clearance');closeMenu()">Clearance</a>
+    <a class="menu-link" onclick="filterDeal('flash');closeMenu()">Flash Deals</a>
+  </div>
+</aside>
+
+<!-- ════════════ HOME PAGE ════════════ -->
+<div id="page-home" class="page active">
+  <div class="hero-banner">
+    <div class="hero-overlay">
+      <div class="hero-text">
+        <h1>GOBI</h1>
+        <p>YOUR NEXT ADVENTURE AWAITS</p>
+        <button class="hero-cta" onclick="showPage('browse')">BROWSE ALL GAMES →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="doorbuster-banner">
+    <div class="doorbuster-item">
+      <span class="doorbuster-label">Door Buster</span>
+      <div class="doorbuster-price">$45</div>
+      <div class="doorbuster-sub">Selected PS5 Titles</div>
+    </div>
+    <div class="doorbuster-item">
+      <span class="doorbuster-label">Flash Deal</span>
+      <div class="doorbuster-price">$15</div>
+      <div class="doorbuster-sub">Nintendo Switch Games</div>
+    </div>
+    <div class="doorbuster-item">
+      <span class="doorbuster-label">Bundle Save</span>
+      <div class="doorbuster-price">20%</div>
+      <div class="doorbuster-sub">Off Controller + Game</div>
+    </div>
+    <button class="hero-cta" onclick="showPage('browse')" style="align-self:center">SEE ALL DEALS →</button>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title">FEATURED GAMES</div>
+    <span class="see-all" onclick="showPage('browse')">See All →</span>
+  </div>
+  <div class="products-grid" id="homeGrid"></div>
+
+  <footer>
+    <div class="footer-col">
+      <h4>GOBI</h4>
+      <p>Your one-stop destination for the latest and greatest video games across all platforms.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Help</h4>
+      <a onclick="showPage('faq')">FAQs</a>
+      <a onclick="showPage('faq')">Delivery Info</a>
+      <a onclick="showPage('faq')">Returns & Refunds</a>
+      <a onclick="showPage('account')">My Account</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>Leeds City College</p>
+      <p>Printworks Campus</p>
+      <p>LS10 1JY</p>
+      <p>support@gobi.games</p>
+    </div>
+  </footer>
+  <div class="footer-bottom">© 2026 GOBI Game Store. All rights reserved.</div>
+</div>
+
+<!-- ════════════ BROWSE PAGE ════════════ -->
+<div id="page-browse" class="page">
+  <div class="browse-layout">
+    <aside class="filters-sidebar">
+      <h2>FILTERS</h2>
+      <div class="filter-group">
+        <h4>Deals</h4>
+        <label class="filter-checkbox"><input type="checkbox" onchange="applyFilters()"> Seasonal</label>
+        <label class="filter-checkbox"><input type="checkbox" onchange="applyFilters()"> Clearance</label>
+        <label class="filter-checkbox"><input type="checkbox" onchange="applyFilters()"> Discounts</label>
+        <label class="filter-checkbox"><input type="checkbox" onchange="applyFilters()"> Flash Deals</label>
+      </div>
+      <div class="filter-group">
+        <h4>Platform</h4>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="platform" data-value="PS5" onchange="applyFilters()"> PlayStation 5</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="platform" data-value="Switch" onchange="applyFilters()"> Nintendo Switch</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="platform" data-value="Xbox" onchange="applyFilters()"> Xbox Series X</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="platform" data-value="Multi" onchange="applyFilters()"> Multi-Platform</label>
+      </div>
+      <div class="filter-group">
+        <h4>Genre</h4>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Action" onchange="applyFilters()"> Action</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Role-Playing" onchange="applyFilters()"> Role-Playing</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Simulator" onchange="applyFilters()"> Simulator</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Puzzle" onchange="applyFilters()"> Puzzle / Casual</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Sports" onchange="applyFilters()"> Sports</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="genre" data-value="Party" onchange="applyFilters()"> Party</label>
+      </div>
+      <div class="filter-group">
+        <h4>Co-op</h4>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="coop" data-value="true" onchange="applyFilters()"> Co-op Available</label>
+        <label class="filter-checkbox"><input type="checkbox" data-filter="multiplayer" data-value="true" onchange="applyFilters()"> Multiplayer</label>
+      </div>
+    </aside>
+    <div class="browse-products">
+      <div class="browse-header">
+        <div>
+          <div class="browse-title">ALL GAMES</div>
+          <div class="result-count" id="resultCount">6 results</div>
+        </div>
+        <select class="sort-select" onchange="sortProducts(this.value)">
+          <option value="default">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+      <div class="products-grid" id="browseGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PRODUCT DETAIL PAGE ════════════ -->
+<div id="page-detail" class="page">
+  <div style="padding: 24px 24px 0;">
+    <button class="back-btn" onclick="goBack()">← Back</button>
+  </div>
+  <div class="detail-layout" id="detailContent"></div>
+</div>
+
+<!-- ════════════ CART PAGE ════════════ -->
+<div id="page-cart" class="page">
+  <div class="cart-layout">
+    <div>
+      <div class="cart-title">SHOPPING CART</div>
+      <div id="cartItems"></div>
+    </div>
+    <div id="orderSummary"></div>
+  </div>
+</div>
+
+<!-- ════════════ SEARCH PAGE ════════════ -->
+<div id="page-search" class="page">
+  <div class="search-page">
+    <div class="section-title" style="margin-bottom:32px; font-size:40px;">SEARCH</div>
+    <div class="search-bar-wrap">
+      <input class="search-input" id="searchInput" type="text"
+        placeholder="Search games, platforms, genres…"
+        oninput="handleSearch(this.value)">
+      <button class="search-icon" onclick="executeSearch()">🔍</button>
+    </div>
+    <div class="search-suggestions" id="searchSuggestions">
+      <div class="suggestions-title">Suggestions</div>
+      <div id="suggestionList"></div>
+    </div>
+    <div id="searchResults" style="margin-top:32px;"></div>
+  </div>
+</div>
+
+<!-- ════════════ FAQ PAGE ════════════ -->
+<div id="page-faq" class="page">
+  <div class="faq-page">
+    <h1>FAQs</h1>
+    <p>Find answers to the most common questions below.</p>
+    <div class="faq-search-wrap">
+      <input class="faq-search" type="text" placeholder="Search questions…" oninput="filterFAQs(this.value)">
+    </div>
+    <div class="faq-categories">
+      <button class="faq-cat-btn active" onclick="setFAQCat('all', this)">
+        <span class="faq-icon">📋</span> All Topics
+      </button>
+      <button class="faq-cat-btn" onclick="setFAQCat('delivery', this)">
+        <span class="faq-icon">🚚</span> Delivery
+      </button>
+      <button class="faq-cat-btn" onclick="setFAQCat('payment', this)">
+        <span class="faq-icon">💳</span> Payment
+      </button>
+      <button class="faq-cat-btn" onclick="setFAQCat('returns', this)">
+        <span class="faq-icon">↩️</span> Returns & Refunds
+      </button>
+      <button class="faq-cat-btn" onclick="setFAQCat('orders', this)">
+        <span class="faq-icon">📦</span> Order Queries
+      </button>
+      <button class="faq-cat-btn my-account" onclick="setFAQCat('account', this)">
+        <span class="faq-icon">👤</span> My Account
+      </button>
+    </div>
+    <div class="faq-list" id="faqList"></div>
+  </div>
+</div>
+
+<!-- ════════════ ACCOUNT PAGE ════════════ -->
+<div id="page-account" class="page">
+  <div class="account-page">
+    <div class="account-page-title">ACCOUNT</div>
+    <div class="account-layout">
+      <div class="account-left">
+        <div class="account-profile">
+          <div class="avatar">👤</div>
+          <div class="account-name">John Smith</div>
+          <div class="account-email">john.smith@email.com</div>
+        </div>
+        <div class="contact-box">
+          <h3>Contact Us</h3>
+          <div class="contact-detail">
+            <strong>Leeds City College</strong><br>
+            Printworks Campus<br>
+            Hunslet Road, Leeds<br>
+            LS10 1JY<br><br>
+            <strong>Marcus Obi</strong><br>
+            +44 7870 394062<br>
+            marcus.obi-31@gmail.com
+          </div>
+        </div>
+      </div>
+      <div class="account-right">
+        <div class="account-menu-item" onclick="alert('Personal Information settings coming soon.')">
+          Personal Information <span class="account-arrow">›</span>
+        </div>
+        <div class="account-menu-item" onclick="alert('Accessibility settings coming soon.')">
+          Accessibility <span class="account-arrow">›</span>
+        </div>
+        <div class="account-menu-item" onclick="alert('Payment Methods coming soon.')">
+          Payment Methods <span class="account-arrow">›</span>
+        </div>
+        <div class="account-menu-item" onclick="alert('Security settings coming soon.')">
+          Security <span class="account-arrow">›</span>
+        </div>
+        <div class="account-menu-item" onclick="showPage('cart')">
+          View Orders / Cart <span class="account-arrow">›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ SUCCESS PAGE ════════════ -->
+<div id="page-success" class="page">
+  <div class="success-page">
+    <div class="success-icon">✅</div>
+    <h1>ORDER PLACED!</h1>
+    <p>Thank you for your order. Your games will be dispatched within 1–2 business days. A confirmation email has been sent to john.smith@email.com</p>
+    <button class="hero-cta" style="margin-top:32px;" onclick="showPage('home')">CONTINUE SHOPPING →</button>
+  </div>
+</div>
+
+<script>
+// ════════ DATA ════════
+const PRODUCTS = [
+  {
+    id: 1, name: "Ghost of Tsushima",
+    platform: "PS5", genre: "Action",
+    price: 54.99, sale: false,
+    coop: false, multiplayer: true,
+    img: "https://upload.wikimedia.org/wikipedia/en/b/b6/Ghost_of_Tsushima.jpg",
+    description: "Ghost of Tsushima is an open-world action-adventure game set in feudal Japan during the first Mongol invasion of Japan. Players control Jin Sakai, a samurai on a quest to protect Tsushima Island. The game is celebrated for its breathtaking visuals, emotional storytelling, and fluid sword combat system. Players can explore vast landscapes, engage in stealth missions, and unlock powerful samurai techniques. The Legends multiplayer mode allows co-op play with friends.",
+    specs: { developer: "Sucker Punch Productions", publisher: "Sony Interactive Entertainment", players: "1–4 (Online)", modes: "Single-player, Co-op" }
+  },
+  {
+    id: 2, name: "Grand Theft Auto V",
+    platform: "PS5", genre: "Action",
+    price: 39.99, sale: true,
+    coop: true, multiplayer: true,
+    img: "https://upload.wikimedia.org/wikipedia/en/a/a5/Grand_Theft_Auto_V.png",
+    description: "Grand Theft Auto V is an epic open-world crime thriller set in the fictional state of San Andreas. Play as three protagonists — Michael, Trevor, and Franklin — whose stories interweave through high-stakes heists and criminal underworld drama. The massive open world is packed with activities: from racing and tennis to stock market manipulation. GTA Online offers a persistent multiplayer world constantly updated with new missions, vehicles, and content.",
+    specs: { developer: "Rockstar North", publisher: "Rockstar Games", players: "1–30 (Online)", modes: "Single-player, Online Multiplayer" }
+  },
+  {
+    id: 3, name: "Battlefield 6",
+    platform: "PS5", genre: "Action",
+    price: 59.99, sale: false,
+    coop: false, multiplayer: true,
+    img: "https://upload.wikimedia.org/wikipedia/en/2/28/Battlefield_2042_cover_art.jpg",
+    description: "Battlefield is a long-running first-person shooter series known for its large-scale multiplayer battles, realistic military settings, and emphasis on teamwork and strategy. Unlike fast, arcade-style shooters, Battlefield focuses on immersive combat across vast maps that support dozens of players at once. Players choose different classes — Assault, Medic, Support, Recon — each with unique weapons and abilities that encourage cooperation between teammates. One of the series' standout features is its use of vehicles, including tanks, helicopters, jets, and boats. Buildings can collapse and terrain can change during matches, making battles feel dynamic and unpredictable.",
+    specs: { developer: "DICE", publisher: "Electronic Arts", players: "1–128", modes: "Multiplayer, Single-player Campaign" }
+  },
+  {
+    id: 4, name: "Sonic Superstars",
+    platform: "Switch", genre: "Action",
+    price: 44.99, sale: true,
+    coop: true, multiplayer: true,
+    img: "https://upload.wikimedia.org/wikipedia/en/9/9e/Sonic_Superstars_cover_art.jpg",
+    description: "Sonic Superstars is a classic-style 2D Sonic platformer that brings the Blue Blur back to his roots with modern visuals and exhilarating speed. Set across vibrant, imaginative zones, players race through levels avoiding obstacles and defeating Dr. Eggman's robot army. The game introduces new Emerald Powers that grant unique abilities when collecting Chaos Emeralds. With four-player local co-op, it's a fantastic party experience for families and Sonic fans alike.",
+    specs: { developer: "Sonic Team / Arzest", publisher: "Sega", players: "1–4", modes: "Single-player, Co-op" }
+  },
+  {
+    id: 5, name: "Titans of Tide",
+    platform: "Switch", genre: "Action",
+    price: 34.99, sale: false,
+    coop: true, multiplayer: false,
+    img: "https://upload.wikimedia.org/wikipedia/en/5/52/Mario_Party_Superstars_cover.jpg",
+    description: "Titans of Tide is an underwater action-adventure game where players command mighty oceanic creatures to battle monstrous deep-sea threats. The game features gorgeous, hand-crafted environments spanning tropical reefs, volcanic trenches, and ancient ruins. Combat is fluid and spectacular, allowing players to chain elemental attacks and summon colossal allies. A robust co-op mode lets two players team up to tackle legendary sea titan boss encounters.",
+    specs: { developer: "WaveStudio", publisher: "Independent", players: "1–2", modes: "Single-player, Co-op" }
+  },
+  {
+    id: 6, name: "Star Wars Outlaws",
+    platform: "Switch", genre: "Action",
+    price: 49.99, sale: false,
+    coop: false, multiplayer: false,
+    img: "https://upload.wikimedia.org/wikipedia/en/6/6e/Star_Wars_Outlaws_cover_art.jpg",
+    description: "Star Wars Outlaws is the first open-world Star Wars game, following Kay Vess, a scoundrel navigating the galaxy's criminal underworld. Set between The Empire Strikes Back and Return of the Jedi, players explore multiple unique planets, pull off daring heists, and forge alliances with crime syndicates. The game seamlessly blends stealth, combat, and piloting as you build a reputation across the galaxy. A companion AI and richly detailed Star Wars environments make this one of the most immersive Star Wars experiences ever created.",
+    specs: { developer: "Massive Entertainment", publisher: "Ubisoft", players: "1", modes: "Single-player" }
+  }
+];
+
+let cart = [];
+let currentPage = 'home';
+let prevPage = 'home';
+
+// ════════ NAVIGATION ════════
+function showPage(page) {
+  prevPage = currentPage;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  currentPage = page;
+  window.scrollTo(0,0);
+  if (page === 'home') renderHomeGrid();
+  if (page === 'browse') renderBrowseGrid(PRODUCTS);
+  if (page === 'cart') renderCart();
+  if (page === 'faq') renderFAQs('all');
+}
+
+function goBack() {
+  showPage(prevPage === 'detail' ? 'browse' : prevPage);
+}
+
+function hamburgerToggle() {
+  const btn = document.getElementById('hamburgerBtn');
+  const menu = document.getElementById('sideMenu');
+  const overlay = document.getElementById('menuOverlay');
+  btn.classList.toggle('open');
+  menu.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+
+function closeMenu() {
+  document.getElementById('hamburgerBtn').classList.remove('open');
+  document.getElementById('sideMenu').classList.remove('open');
+  document.getElementById('menuOverlay').classList.remove('open');
+}
+
+document.getElementById('hamburgerBtn').onclick = hamburgerToggle;
+
+// ════════ PRODUCT RENDERING ════════
+function productCardHTML(p) {
+  const badgeClass = p.platform === 'PS5' ? 'badge-ps5' : p.platform === 'Switch' ? 'badge-switch' : 'badge-xbox';
+  return `
+    <div class="product-card fade-in" onclick="showDetail(${p.id})">
+      ${p.sale ? '<div class="sale-badge">SALE</div>' : ''}
+      <img class="product-img" src="${p.img}" alt="${p.name}" loading="lazy">
+      <div class="product-info">
+        <div class="product-title">${p.name}</div>
+        <div class="product-meta">
+          Game Genre: ${p.genre}<br>
+          ${p.coop ? 'Co-op Available' : ''}
+          ${p.multiplayer ? ' · Multiplayer' : ''}
+        </div>
+        <span class="platform-badge ${badgeClass}">${p.platform}</span>
+        <div class="product-price">£${p.price.toFixed(2)}</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderHomeGrid() {
+  document.getElementById('homeGrid').innerHTML = PRODUCTS.map(productCardHTML).join('');
+}
+
+function renderBrowseGrid(products) {
+  document.getElementById('browseGrid').innerHTML = products.map(productCardHTML).join('');
+  document.getElementById('resultCount').textContent = products.length + ' result' + (products.length !== 1 ? 's' : '');
+}
+
+renderHomeGrid();
+
+// ════════ FILTERS ════════
+function applyFilters() {
+  const platformChecks = [...document.querySelectorAll('[data-filter="platform"]:checked')].map(c => c.dataset.value);
+  const genreChecks = [...document.querySelectorAll('[data-filter="genre"]:checked')].map(c => c.dataset.value);
+  let results = PRODUCTS;
+  if (platformChecks.length) results = results.filter(p => platformChecks.includes(p.platform));
+  if (genreChecks.length) results = results.filter(p => genreChecks.some(g => p.genre.includes(g)));
+  renderBrowseGrid(results);
+}
+
+function filterCategory(cat) {
+  showPage('browse');
+  setTimeout(() => {
+    const checks = document.querySelectorAll('[data-filter="genre"]');
+    checks.forEach(c => { c.checked = c.dataset.value === cat; });
+    applyFilters();
+  }, 100);
+}
+
+function filterDeal(deal) { showPage('browse'); }
+
+function sortProducts(val) {
+  let sorted = [...PRODUCTS];
+  if (val === 'price-asc') sorted.sort((a,b) => a.price - b.price);
+  if (val === 'price-desc') sorted.sort((a,b) => b.price - a.price);
+  if (val === 'name') sorted.sort((a,b) => a.name.localeCompare(b.name));
+  renderBrowseGrid(sorted);
+}
+
+// ════════ PRODUCT DETAIL ════════
+function showDetail(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  if (!p) return;
+  const badgeClass = p.platform === 'PS5' ? 'badge-ps5' : p.platform === 'Switch' ? 'badge-switch' : 'badge-xbox';
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-img-wrap">
+      <img class="detail-img" src="${p.img}" alt="${p.name}">
+    </div>
+    <div class="detail-info fade-in">
+      <div class="detail-platform">
+        <span class="platform-badge ${badgeClass}" style="font-size:14px;padding:4px 16px;">${p.platform}</span>
+      </div>
+      <div class="detail-title">${p.name}</div>
+      <div class="detail-genre">${p.genre}</div>
+      <p class="detail-description">${p.description}</p>
+      <div class="detail-specs">
+        <div class="spec-item"><div class="spec-label">Developer</div><div class="spec-value">${p.specs.developer}</div></div>
+        <div class="spec-item"><div class="spec-label">Publisher</div><div class="spec-value">${p.specs.publisher}</div></div>
+        <div class="spec-item"><div class="spec-label">Players</div><div class="spec-value">${p.specs.players}</div></div>
+        <div class="spec-item"><div class="spec-label">Game Modes</div><div class="spec-value">${p.specs.modes}</div></div>
+      </div>
+      <div class="detail-price">£${p.price.toFixed(2)}</div>
+      <button class="add-to-cart-btn" onclick="addToCart(${p.id})">ADD TO CART</button>
+    </div>
+  `;
+  prevPage = currentPage;
+  showPage('detail');
+}
+
+// ════════ CART ════════
+function addToCart(id) {
+  const p = PRODUCTS.find(x => x.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) existing.qty++;
+  else cart.push({ ...p, qty: 1 });
+  updateCartCount();
+  showCartFeedback();
+}
+
+function updateCartCount() {
+  const total = cart.reduce((s, c) => s + c.qty, 0);
+  document.getElementById('cartCount').textContent = total;
+}
+
+function showCartFeedback() {
+  const btn = event && event.target;
+  if (btn) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ ADDED!';
+    btn.style.background = '#22c55e';
+    setTimeout(() => { btn.textContent = orig; btn.style.background = ''; }, 1500);
+  }
+}
+
+function renderCart() {
+  const cartItemsEl = document.getElementById('cartItems');
+  const summaryEl = document.getElementById('orderSummary');
+
+  if (!cart.length) {
+    cartItemsEl.innerHTML = `
+      <div class="empty-cart">
+        <div class="empty-cart-icon">🛒</div>
+        <h2>YOUR CART IS EMPTY</h2>
+        <p style="color:var(--muted);margin-bottom:24px;">Looks like you haven't added any games yet.</p>
+        <button class="hero-cta" onclick="showPage('browse')">BROWSE GAMES →</button>
+      </div>`;
+    summaryEl.innerHTML = '';
+    return;
+  }
+
+  cartItemsEl.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}">
+      <div class="cart-item-details">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-meta">Platform: ${item.platform} · Genre: ${item.genre}</div>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${item.id},1)">+</button>
+          <span style="margin-left:auto;font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);">
+            £${(item.price * item.qty).toFixed(2)}
+          </span>
+        </div>
+      </div>
+      <button class="remove-btn" onclick="removeFromCart(${item.id})">✕ Remove</button>
+    </div>
+  `).join('');
+
+  const subtotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const delivery = subtotal > 50 ? 0 : 3.99;
+  const total = subtotal + delivery;
+
+  summaryEl.innerHTML = `
+    <div class="order-summary">
+      <div class="summary-title">ORDER SUMMARY</div>
+      <div class="summary-row"><span>Subtotal</span><span>£${subtotal.toFixed(2)}</span></div>
+      <div class="summary-row"><span>Delivery</span><span>${delivery === 0 ? 'FREE' : '£' + delivery.toFixed(2)}</span></div>
+      <div class="summary-row total"><span>TOTAL</span><span>£${total.toFixed(2)}</span></div>
+      <div class="info-box">
+        <h5>Personal Information</h5>
+        <div class="info-val">John Smith<br>45 Welford Road<br>OT6 BV5</div>
+      </div>
+      <div class="info-box" style="margin-top:12px;">
+        <h5>Payment Method</h5>
+        <div class="info-val">•••• •••• •••• 4363<br>CVV: 343 · Exp: 05/26</div>
+      </div>
+      <button class="checkout-btn" onclick="checkout()">CHECKOUT</button>
+    </div>
+  `;
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  updateCartCount();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartCount();
+  renderCart();
+}
+
+function checkout() {
+  cart = [];
+  updateCartCount();
+  showPage('success');
+}
+
+// ════════ SEARCH ════════
+const allSuggestions = PRODUCTS.map(p => p.name);
+const extraSuggestions = ["Call of Duty", "Grand Theft Out", "Minecraft", "Pokémon"];
+const suggestions = [...new Set([...extraSuggestions, ...allSuggestions])];
+
+function handleSearch(val) {
+  const sugBox = document.getElementById('searchSuggestions');
+  const list = document.getElementById('suggestionList');
+  if (!val.trim()) {
+    sugBox.classList.remove('show');
+    document.getElementById('searchResults').innerHTML = '';
+    return;
+  }
+  const matches = suggestions.filter(s => s.toLowerCase().includes(val.toLowerCase()));
+  sugBox.classList.toggle('show', matches.length > 0);
+  list.innerHTML = matches.map(m => `
+    <div class="suggestion-item" onclick="selectSuggestion('${m}')">${m}</div>
+  `).join('');
+  showSearchResults(val);
+}
+
+function selectSuggestion(val) {
+  document.getElementById('searchInput').value = val;
+  document.getElementById('searchSuggestions').classList.remove('show');
+  showSearchResults(val);
+}
+
+function executeSearch() {
+  const val = document.getElementById('searchInput').value;
+  document.getElementById('searchSuggestions').classList.remove('show');
+  showSearchResults(val);
+}
+
+function showSearchResults(val) {
+  const results = PRODUCTS.filter(p =>
+    p.name.toLowerCase().includes(val.toLowerCase()) ||
+    p.genre.toLowerCase().includes(val.toLowerCase()) ||
+    p.platform.toLowerCase().includes(val.toLowerCase())
+  );
+  const el = document.getElementById('searchResults');
+  if (!val.trim()) { el.innerHTML = ''; return; }
+  if (!results.length) {
+    el.innerHTML = '<p style="color:var(--muted);">No results found.</p>';
+    return;
+  }
+  el.innerHTML = `<div class="section-title" style="margin-bottom:20px;">Results (${results.length})</div>
+    <div class="products-grid">${results.map(productCardHTML).join('')}</div>`;
+}
+
+// ════════ FAQs ════════
+const faqs = [
+  { cat: 'delivery', q: 'How long does delivery take?', a: 'Standard delivery takes 3–5 business days. Express delivery is available for 1–2 business days at an additional cost. Free delivery on orders over £50.' },
+  { cat: 'delivery', q: 'Do you offer international shipping?', a: 'Currently we ship to the UK and Republic of Ireland. International shipping is planned for a future update.' },
+  { cat: 'delivery', q: 'Can I track my order?', a: 'Yes! Once your order is dispatched, you will receive a tracking link via email. You can also check order status in your Account page.' },
+  { cat: 'payment', q: 'What payment methods do you accept?', a: 'We accept all major credit and debit cards (Visa, Mastercard, Amex), PayPal, and Apple/Google Pay.' },
+  { cat: 'payment', q: 'Is my payment information secure?', a: 'Yes. All payment data is encrypted with industry-standard SSL. We never store your full card details on our servers.' },
+  { cat: 'payment', q: 'Can I use gift cards or discount codes?', a: 'Yes! Enter your discount code at checkout. Gift cards can be redeemed in the payment section.' },
+  { cat: 'returns', q: 'What is your return policy?', a: 'We accept returns within 30 days of purchase for unopened, sealed games. Digital codes are non-refundable once delivered.' },
+  { cat: 'returns', q: 'How do I start a return?', a: 'Visit your Account page, select the order, and click "Return Item". You will receive a prepaid return label by email within 24 hours.' },
+  { cat: 'returns', q: 'When will I receive my refund?', a: 'Once we receive your return, refunds are processed within 5–10 business days to your original payment method.' },
+  { cat: 'orders', q: 'Can I cancel or change my order?', a: 'Orders can be cancelled or modified within 1 hour of placement. After that, please wait for delivery and use the returns process.' },
+  { cat: 'orders', q: 'My order arrived damaged — what do I do?', a: 'Take photos and contact us immediately at support@gobi.games or call our helpline. We will send a replacement within 48 hours.' },
+  { cat: 'orders', q: 'I received the wrong item. Help?', a: 'We are sorry! Email support@gobi.games with your order number and a photo of the item received. We will resolve it same-day.' },
+  { cat: 'account', q: 'How do I create an account?', a: 'Click "Account" in the top navigation and follow the sign-up steps. Creating an account gives you access to order tracking, saved wishlists, and faster checkout.' },
+  { cat: 'account', q: 'I forgot my password. How do I reset it?', a: 'On the login screen, click "Forgot Password" and enter your email. You will receive a reset link within a few minutes.' },
+  { cat: 'account', q: 'How do I update my personal details?', a: 'Go to Account → Personal Information to update your name, address, email, and phone number at any time.' },
+];
+
+let currentFAQCat = 'all';
+
+function setFAQCat(cat, btn) {
+  document.querySelectorAll('.faq-cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFAQCat = cat;
+  renderFAQs(cat);
+}
+
+function renderFAQs(cat, search = '') {
+  let filtered = cat === 'all' ? faqs : faqs.filter(f => f.cat === cat);
+  if (search) filtered = filtered.filter(f => f.q.toLowerCase().includes(search.toLowerCase()) || f.a.toLowerCase().includes(search.toLowerCase()));
+  document.getElementById('faqList').innerHTML = filtered.map((f, i) => `
+    <div class="faq-item" id="faq-${i}">
+      <div class="faq-question" onclick="toggleFAQ('faq-${i}')">
+        <span>${f.q}</span>
+        <span class="faq-arrow">▾</span>
+      </div>
+      <div class="faq-answer">${f.a}</div>
+    </div>
+  `).join('');
+}
+
+function filterFAQs(val) {
+  renderFAQs(currentFAQCat, val);
+}
+
+function toggleFAQ(id) {
+  const item = document.getElementById(id);
+  item.classList.toggle('open');
+}
+
+renderFAQs('all');
+renderHomeGrid();
+</script>
+</body>
+</html>
